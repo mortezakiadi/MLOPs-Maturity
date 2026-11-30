@@ -1,0 +1,17 @@
+# A small team that has proven its first model and automated training,
+# but still deploys by hand from one account.
+team: Example startup team
+answers:
+  secure-notebooks: yes
+  notebooks-in-git: yes
+  managed-data-processing: yes
+  business-value-proven: yes
+  ml-pipelines: yes
+  modular-steps: partial
+  model-registry: yes
+  standard-cicd: partial
+  branching-strategy: no
+  auditable-data-layout: no
+  separate-accounts: no
+  governed-data-lake: partial
+  monitoring-baselines: no

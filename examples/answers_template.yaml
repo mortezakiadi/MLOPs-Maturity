@@ -1,0 +1,67 @@
+# Answer each practice with: yes, partial, no or n/a
+team: Your team name
+answers:
+
+  # --- Initial: Prove that ML can solve the business problem, safely.
+  # Do data scientists experiment in a managed, secured notebook environment that reaches AWS services through VPC endpoints?
+  secure-notebooks: no
+  # Are notebooks and experiment code stored and versioned in Git?
+  notebooks-in-git: no
+  # Is data prepared with managed tools on controlled snapshots rather than copied to laptops?
+  managed-data-processing: no
+  # Has at least one model shown it can solve a specific business problem with measurable results?
+  business-value-proven: no
+
+  # --- Repeatable: Turn notebooks into automated pipelines and separate environments.
+  # Are preprocessing, training, evaluation and model registration automated as a pipeline?
+  ml-pipelines: no
+  # Has notebook code been split into modular pipeline steps that each do one task and have unit tests?
+  modular-steps: no
+  # Are trained models versioned in a model registry together with their metrics and lineage?
+  model-registry: no
+  # Do ML projects share a standard repository layout and CI/CD pipeline with validation, container builds and tests?
+  standard-cicd: no
+  # Do you use feature and develop branches, deploy only through CI/CD, and keep feature-branch models in separate model groups?
+  branching-strategy: no
+  # Is ML data in S3 laid out in a standard way, partitioned by build ID, with lifecycle rules for branch data?
+  auditable-data-layout: no
+  # Are experimentation, development, tooling and the data lake in separate AWS accounts?
+  separate-accounts: no
+  # Is the data lake catalogued and governed, with ML pipelines reading production data read-only?
+  governed-data-lake: no
+  # Does the training pipeline produce data and model quality baselines for monitoring?
+  monitoring-baselines: no
+
+  # --- Reliable: Test properly and promote to production with approvals and rollback.
+  # Are models and their serving infrastructure validated in a pre-production account that mirrors production?
+  preprod-environment: no
+  # Is promotion triggered automatically by a model registry status change or a push to the deployment repository?
+  event-driven-promotion: no
+  # Does a lead data scientist (and optionally the product owner) approve before production?
+  approval-gates: no
+  # Do you run integration, load and ML tests, including the infrastructure that calls the model?
+  integration-tests: no
+  # Do analysts run statistical tests on model output before production approval?
+  business-tests: no
+  # Do production deployments use blue/green, canary or A/B strategies?
+  safe-deployment: no
+  # Does a failed deployment roll back automatically to the last stable state?
+  automatic-rollback: no
+  # Is the production model monitored for data and quality drift with alerts that someone acts on?
+  production-monitoring: no
+  # Are batch or asynchronous inference results written back to the data lake?
+  data-lake-integration: no
+
+  # --- Scalable: Onboard many teams and use cases quickly, with secure environments created automatically.
+  # Can a team start a new ML project from a template that creates its repositories and CI/CD automatically?
+  project-templates: no
+  # Does IT create and decommission MLOps accounts automatically, with ownership recorded in a catalog?
+  account-vending: no
+  # Does each team get its own experimentation, dev, pre-prod and prod accounts where data access or billing needs isolation?
+  per-team-accounts: no
+  # Are durable accounts (data lake, tooling) kept separate from ephemeral per-project accounts?
+  durable-and-ephemeral: no
+  # Is there a central governance account that holds the infrastructure code, the template catalog and the ownership records?
+  governance-account: no
+  # Can a new use case go from approved idea to a production pipeline in days?
+  fast-onboarding: no

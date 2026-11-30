@@ -1,0 +1,136 @@
+# The four phases of MLOps maturity on AWS, as practices a team can check.
+# Based on "MLOps foundation roadmap for enterprises with Amazon SageMaker" (AWS ML blog).
+# Each practice says what it is, why it matters and how teams usually do it on AWS.
+
+phases:
+  - id: initial
+    name: Initial
+    goal: Prove that ML can solve the business problem, safely.
+    practices:
+      - id: secure-notebooks
+        question: Do data scientists experiment in a managed, secured notebook environment that reaches AWS services through VPC endpoints?
+        why: Experiments touch real data. A locked-down environment keeps that data inside your network from day one.
+        how: SageMaker Studio in VPC-only mode, VPC endpoints, KMS-encrypted storage.
+      - id: notebooks-in-git
+        question: Are notebooks and experiment code stored and versioned in Git?
+        why: Without version control nobody can reproduce last month's result or review a change.
+        how: A Git repository per project (CodeCommit, GitHub or GitLab) connected to Studio.
+      - id: managed-data-processing
+        question: Is data prepared with managed tools on controlled snapshots rather than copied to laptops?
+        why: Repeatable data preparation is the first thing a pipeline will need.
+        how: Amazon Athena, AWS Glue or Amazon EMR over data in S3.
+      - id: business-value-proven
+        question: Has at least one model shown it can solve a specific business problem with measurable results?
+        why: Investment in automation only pays off once the use case is proven.
+        how: An agreed business metric and a baseline to beat, recorded with the experiment.
+
+  - id: repeatable
+    name: Repeatable
+    goal: Turn notebooks into automated pipelines and separate environments.
+    practices:
+      - id: ml-pipelines
+        question: Are preprocessing, training, evaluation and model registration automated as a pipeline?
+        why: A pipeline produces the same model from the same inputs, every time, without a person in the loop.
+        how: SageMaker Pipelines, with training and batch inference pipeline types.
+      - id: modular-steps
+        question: Has notebook code been split into modular pipeline steps that each do one task and have unit tests?
+        why: Small steps can be tested, reused and debugged on their own.
+        how: One script per step; data scientists own step logic and tests, ML engineers own error handling and coverage.
+      - id: model-registry
+        question: Are trained models versioned in a model registry together with their metrics and lineage?
+        why: You need to know exactly which model is in production and how it was built.
+        how: SageMaker Model Registry with model groups per use case.
+      - id: standard-cicd
+        question: Do ML projects share a standard repository layout and CI/CD pipeline with validation, container builds and tests?
+        why: A shared structure makes every project familiar and every change checked the same way.
+        how: AWS CodePipeline or GitHub Actions, images in Amazon ECR.
+      - id: branching-strategy
+        question: Do you use feature and develop branches, deploy only through CI/CD, and keep feature-branch models in separate model groups?
+        why: Experiments on branches must never be mistaken for, or overwrite, the main model.
+        how: Branch-triggered pipelines; feature-branch model groups removed at merge.
+      - id: auditable-data-layout
+        question: Is ML data in S3 laid out in a standard way, partitioned by build ID, with lifecycle rules for branch data?
+        why: You can trace any model back to the exact data it saw, and old branch data does not pile up.
+        how: S3 prefixes per build ID, S3 lifecycle policies.
+      - id: separate-accounts
+        question: Are experimentation, development, tooling and the data lake in separate AWS accounts?
+        why: Account boundaries limit the blast radius of mistakes and make permissions simpler.
+        how: AWS Organizations; experimentation may reach the internet, dev may not and has restricted console access.
+      - id: governed-data-lake
+        question: Is the data lake catalogued and governed, with ML pipelines reading production data read-only?
+        why: Pipelines need real data without the risk of changing it.
+        how: AWS Glue Data Catalog and AWS Lake Formation permissions.
+      - id: monitoring-baselines
+        question: Does the training pipeline produce data and model quality baselines for monitoring?
+        why: Drift can only be detected against a known starting point.
+        how: SageMaker Model Monitor baseline jobs as a pipeline step.
+
+  - id: reliable
+    name: Reliable
+    goal: Test properly and promote to production with approvals and rollback.
+    practices:
+      - id: preprod-environment
+        question: Are models and their serving infrastructure validated in a pre-production account that mirrors production?
+        why: Problems should surface where they cannot hurt customers.
+        how: Separate staging and production accounts deployed from the same templates.
+      - id: event-driven-promotion
+        question: Is promotion triggered automatically by a model registry status change or a push to the deployment repository?
+        why: Promotion becomes a recorded event, not a manual copy.
+        how: Amazon EventBridge rules on model package state changes starting CI/CD.
+      - id: approval-gates
+        question: Does a lead data scientist (and optionally the product owner) approve before production?
+        why: A person accountable for the model signs off on every release.
+        how: Manual approval actions in the deployment pipeline.
+      - id: integration-tests
+        question: Do you run integration, load and ML tests, including the infrastructure that calls the model?
+        why: A good model behind a broken API or an overloaded endpoint is still an outage.
+        how: Tests against EventBridge, Lambda and API Gateway in pre-prod; load tests on endpoints.
+      - id: business-tests
+        question: Do analysts run statistical tests on model output before production approval?
+        why: Business owners need evidence the new model is better, not just different.
+        how: Hypothesis tests on a holdout or shadow traffic, recorded with the approval.
+      - id: safe-deployment
+        question: Do production deployments use blue/green, canary or A/B strategies?
+        why: Shifting a little traffic first limits the damage of a bad model.
+        how: SageMaker deployment guardrails and production variants.
+      - id: automatic-rollback
+        question: Does a failed deployment roll back automatically to the last stable state?
+        why: Recovery should take minutes and need no heroics.
+        how: CloudWatch alarms wired to deployment guardrails auto-rollback.
+      - id: production-monitoring
+        question: Is the production model monitored for data and quality drift with alerts that someone acts on?
+        why: Models decay silently as the world changes.
+        how: SageMaker Model Monitor schedules, CloudWatch alarms, an owner on call.
+      - id: data-lake-integration
+        question: Are batch or asynchronous inference results written back to the data lake?
+        why: Predictions become data that the business, and the next model, can use.
+        how: Batch transform or asynchronous inference reading through Athena or EMR and writing to S3.
+
+  - id: scalable
+    name: Scalable
+    goal: Onboard many teams and use cases quickly, with secure environments created automatically.
+    practices:
+      - id: project-templates
+        question: Can a team start a new ML project from a template that creates its repositories and CI/CD automatically?
+        why: Templates cut set-up from weeks to days and keep every project on the same standards.
+        how: Custom SageMaker Projects templates published through AWS Service Catalog.
+      - id: account-vending
+        question: Does IT create and decommission MLOps accounts automatically, with ownership recorded in a catalog?
+        why: New teams get a secure environment on demand, and nothing is left running without an owner.
+        how: CloudFormation or CDK account templates, metadata in DynamoDB, IAM roles per team.
+      - id: per-team-accounts
+        question: Does each team get its own experimentation, dev, pre-prod and prod accounts where data access or billing needs isolation?
+        why: Teams move independently and costs land with the right owner.
+        how: Per-team account sets created from the same templates.
+      - id: durable-and-ephemeral
+        question: Are durable accounts (data lake, tooling) kept separate from ephemeral per-project accounts?
+        why: Data and code stay the single source of truth while project accounts come and go.
+        how: Account classification in the governance catalog.
+      - id: governance-account
+        question: Is there a central governance account that holds the infrastructure code, the template catalog and the ownership records?
+        why: One place to change the standards for every team at once.
+        how: An advanced analytics governance account managed by IT.
+      - id: fast-onboarding
+        question: Can a new use case go from approved idea to a production pipeline in days?
+        why: This is the outcome the earlier phases exist to deliver.
+        how: Measure lead time per project and review it each quarter.

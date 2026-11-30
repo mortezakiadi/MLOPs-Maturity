@@ -1,0 +1,32 @@
+# A platform team with solid pipelines and safe releases,
+# starting to offer templates to other teams.
+team: Example enterprise platform team
+answers:
+  secure-notebooks: yes
+  notebooks-in-git: yes
+  managed-data-processing: yes
+  business-value-proven: yes
+  ml-pipelines: yes
+  modular-steps: yes
+  model-registry: yes
+  standard-cicd: yes
+  branching-strategy: yes
+  auditable-data-layout: partial
+  separate-accounts: yes
+  governed-data-lake: yes
+  monitoring-baselines: yes
+  preprod-environment: yes
+  event-driven-promotion: yes
+  approval-gates: yes
+  integration-tests: partial
+  business-tests: n/a
+  safe-deployment: yes
+  automatic-rollback: yes
+  production-monitoring: yes
+  data-lake-integration: yes
+  project-templates: partial
+  account-vending: no
+  per-team-accounts: partial
+  durable-and-ephemeral: yes
+  governance-account: no
+  fast-onboarding: no
