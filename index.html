@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLOps Maturity · four phases and a self-assessment for Amazon SageMaker</title>
+<meta name="description" content="The four-phase MLOps roadmap on Amazon SageMaker, with a diagram of each phase and a self-assessment tool that scores 28 practices.">
+<style>
+:root{--bg:#0b1020;--bg2:#11182e;--ink:#1a1f36;--muted:#5b6480;--line:#e5e8f0;--orange:#e8590c;--blue:#1c64d1;--green:#2b8a3e;--purple:#7048e8;--gold:#b08900;--pink:#c2255c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.6}
+a{color:var(--blue)}
+code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eef1f7;padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:#0d1326;color:#dbe3ff;border-radius:12px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#7f8db8}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.92);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
+nav .brand{color:#fff;font-weight:700;text-decoration:none}
+nav ul{list-style:none;display:flex;gap:22px;margin:0;padding:0}
+nav ul a{color:#c9d1ea;text-decoration:none;font-size:14px}nav ul a:hover{color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.hero{background:radial-gradient(1200px 500px at 80% -10%,var(--glow,#2a3a7a) 0%,transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));color:#fff;padding:90px 0 110px}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#9fb3ff;border:1px solid #33427a;padding:4px 12px;border-radius:999px}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:20px 0 18px;max-width:900px}
+.hero p.lead{font-size:19px;color:#c9d1ea;max-width:780px;margin:0 0 34px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn.primary{background:#fff;color:var(--bg)}.btn.ghost{border:1px solid #44558f;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.stat{background:rgba(255,255,255,.05);border:1px solid #26335f;border-radius:14px;padding:18px}
+.stat b{display:block;font-size:28px}.stat span{color:#a8b3d6;font-size:14px}
+section{padding:80px 0}
+section h2{font-size:34px;margin:0 0 10px}
+section p.sub{color:var(--muted);font-size:18px;margin:0 0 40px;max-width:780px}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(20,30,70,.08);margin-top:-70px;position:relative}
+.diagram img{width:100%;height:auto;display:block;border-radius:10px}
+.diagram .cap,.figcap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px;padding:12px 6px 2px}
+.grid{display:grid;gap:20px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{margin:0 0 8px;font-size:19px}.card p{margin:0;color:var(--muted)}
+.card p+p{margin-top:10px}
+.pill{display:inline-block;width:38px;height:6px;border-radius:6px;margin-bottom:14px}
+.step{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.out{margin-top:12px;font-size:13.5px;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.flow span{background:#f1f3f9;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+.flow i{font-style:normal;color:var(--muted)}
+.white{background:#fff}
+.dark{background:linear-gradient(180deg,var(--bg2),var(--bg));color:#fff}
+.dark p.sub{color:#a8b3d6}
+.dark .card{background:rgba(255,255,255,.04);border-color:#26335f}
+.dark .card p{color:#b7c1e0}
+.dark code{background:#1b2547;color:#dbe3ff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f9;border-top:0;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.figure{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.figure img{width:100%;display:block;border-radius:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+.tabs a:hover{border-color:var(--blue);color:var(--blue)}
+.phase{display:grid;grid-template-columns:1fr 1.5fr;gap:28px;align-items:start;padding:34px 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}
+.phase h3{font-size:26px;margin:4px 0 10px}
+.phase ul{margin:14px 0 0;padding-left:20px;color:var(--muted)}
+.phase li{margin:4px 0}
+.bar{height:10px;border-radius:6px;background:#e9ecf4;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:6px}
+.check{list-style:none;padding:0;margin:14px 0 0}
+.check li{padding:8px 0 8px 30px;position:relative;border-top:1px dashed var(--line)}
+.check li:first-child{border-top:0}
+.check li::before{content:"✓";position:absolute;left:4px;top:8px;color:var(--green);font-weight:700}
+footer{background:var(--bg);color:#8f9bc2;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#c9d1ea}
+@media(max-width:900px){.g4,.g3,.g2,.stats,.two,.phase{grid-template-columns:1fr 1fr}nav ul{display:none}.phase{grid-template-columns:1fr}}
+@media(max-width:600px){.g4,.g3,.g2,.stats,.two{grid-template-columns:1fr}td:first-child{white-space:normal}}
+
+:root{--glow:#1f6b4a}</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="#">📈 MLOps Maturity</a><ul><li><a href="#phases">Phases</a></li><li><a href="#score">Scoring</a></li><li><a href="#examples">Examples</a></li><li><a href="#start">Assess your team</a></li></ul></div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Amazon SageMaker · MLOps roadmap · self-assessment</span>
+    <h1>MLOps Maturity</h1>
+    <p class="lead">Where is your team on the road from a first notebook to ML at enterprise scale, and what should it do next? This project turns the four-phase AWS MLOps roadmap into diagrams of each phase and a self-assessment tool that returns a prioritised list of gaps.</p>
+    <div class="btns">
+      <a class="btn primary" href="#phases">Explore the phases</a>
+      <a class="btn ghost" href="https://github.com/mortezakiadi/MLOPs-Maturity">View on GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>phases, from Initial to Scalable</span></div>
+      <div class="stat"><b>28</b><span>concrete practices scored</span></div>
+      <div class="stat"><b>80%</b><span>default score to reach a phase</span></div>
+      <div class="stat"><b>3</b><span>report formats: text, Markdown, JSON</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="phases" class="white">
+  <div class="wrap">
+    <h2>The four phases</h2>
+    <p class="sub">Each phase has a goal, a set of practices, and my architecture diagram on Amazon SageMaker. Click a diagram to open it full size.</p>
+    <div class="tabs"><a href="#initial">1 · Initial</a><a href="#repeatable">2 · Repeatable</a><a href="#reliable">3 · Reliable</a><a href="#scalable">4 · Scalable</a></div>
+    
+    <div class="phase" id="initial" style="grid-template-columns:1fr">
+      <div>
+        <div class="pill" style="background:var(--blue)"></div>
+        <div class="step">4 practices checked</div>
+        <h3>Initial</h3>
+        <p style="color:var(--muted);margin:0">Prove ML can solve the business problem, safely.</p>
+        <ul style="columns:2;column-gap:40px"><li>Secure notebooks behind VPC endpoints</li><li>Code in Git</li><li>Managed data preparation</li><li>A proven use case</li></ul>
+      </div>
+      <a class="figure" href="assets/initial.png" target="_blank" rel="noopener"><img src="assets/initial.png" alt="Initial phase architecture diagram" loading="lazy"></a>
+    </div>
+    <div class="phase" id="repeatable" style="grid-template-columns:1fr">
+      <div>
+        <div class="pill" style="background:var(--purple)"></div>
+        <div class="step">9 practices checked</div>
+        <h3>Repeatable</h3>
+        <p style="color:var(--muted);margin:0">Turn notebooks into pipelines and separate environments.</p>
+        <ul style="columns:2;column-gap:40px"><li>SageMaker Pipelines with modular, tested steps</li><li>Model registry</li><li>Standard CI/CD and branching</li><li>Auditable S3 layout</li><li>Separate accounts and a governed data lake</li><li>Monitoring baselines</li></ul>
+      </div>
+      <a class="figure" href="assets/repeatable.png" target="_blank" rel="noopener"><img src="assets/repeatable.png" alt="Repeatable phase architecture diagram" loading="lazy"></a>
+    </div>
+    <div class="phase" id="reliable" style="grid-template-columns:1fr">
+      <div>
+        <div class="pill" style="background:var(--green)"></div>
+        <div class="step">9 practices checked</div>
+        <h3>Reliable</h3>
+        <p style="color:var(--muted);margin:0">Test properly and promote with approvals and rollback.</p>
+        <ul style="columns:2;column-gap:40px"><li>Pre-production account and event-driven promotion</li><li>Approval gates</li><li>Integration, load and business tests</li><li>Blue/green or canary with auto-rollback</li><li>Drift monitoring</li><li>Results written back to the data lake</li></ul>
+      </div>
+      <a class="figure" href="assets/reliable.png" target="_blank" rel="noopener"><img src="assets/reliable.png" alt="Reliable phase architecture diagram" loading="lazy"></a>
+    </div>
+    <div class="phase" id="scalable" style="grid-template-columns:1fr">
+      <div>
+        <div class="pill" style="background:var(--orange)"></div>
+        <div class="step">6 practices checked</div>
+        <h3>Scalable</h3>
+        <p style="color:var(--muted);margin:0">Onboard many teams quickly, with secure environments created automatically.</p>
+        <ul style="columns:2;column-gap:40px"><li>Project templates</li><li>Account vending and per-team accounts</li><li>Durable and ephemeral accounts</li><li>A governance account</li><li>Onboarding in days</li></ul>
+      </div>
+      <a class="figure" href="assets/scalable.png" target="_blank" rel="noopener"><img src="assets/scalable.png" alt="Scalable phase architecture diagram" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+
+<section id="score" class="dark">
+  <div class="wrap">
+    <h2>How the score works</h2>
+    <p class="sub">Answer each practice, and the tool tells you which phase you've reached and what to fix next.</p>
+    <div class="grid g4">
+      <div class="card"><h3>Answer</h3><p><b>yes</b> scores 1 point, <b>partial</b> ½, <b>no</b> 0. <b>n/a</b> is left out.</p></div>
+      <div class="card"><h3>Score</h3><p>A phase's score is its points divided by the practices that apply.</p></div>
+      <div class="card"><h3>Reach</h3><p>A team reaches a phase when it and every earlier phase score at least 80%. A strong Reliable score doesn't count while Repeatable is weak.</p></div>
+      <div class="card"><h3>Next steps</h3><p>Gaps up to the next phase, earliest phase first, with missing practices before partial ones.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>Two example teams</h2>
+    <p class="sub">The repo ships answers for two teams, with their generated reports.</p>
+    <div class="grid g2">
+      <div class="card"><h3>Startup team · <span style="color:var(--blue)">Initial</span></h3><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Initial</span><b>100%</b></div><div class="bar"><i style="width:100%;background:var(--blue)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Repeatable</span><b>39%</b></div><div class="bar"><i style="width:39%;background:var(--purple)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Reliable</span><b>0%</b></div><div class="bar"><i style="width:0%;background:var(--green)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Scalable</span><b>0%</b></div><div class="bar"><i style="width:0%;background:var(--orange)"></i></div></div>
+        <p style="margin-top:14px">First gap: use feature and develop branches, deploy only through CI/CD, and keep feature-branch models in separate model groups.</p>
+        <p><a href="https://github.com/mortezakiadi/MLOPs-Maturity/blob/main/examples/startup_team_report.md">Read the full report</a></p></div>
+      <div class="card"><h3>Enterprise platform team · <span style="color:var(--green)">Reliable</span></h3><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Initial</span><b>100%</b></div><div class="bar"><i style="width:100%;background:var(--blue)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Repeatable</span><b>94%</b></div><div class="bar"><i style="width:94%;background:var(--purple)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Reliable</span><b>94%</b></div><div class="bar"><i style="width:94%;background:var(--green)"></i></div></div><div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Scalable</span><b>33%</b></div><div class="bar"><i style="width:33%;background:var(--orange)"></i></div></div>
+        <p style="margin-top:14px">First gap: lay out ML data in S3 in a standard way, partitioned by build ID, with lifecycle rules for branch data.</p>
+        <p><a href="https://github.com/mortezakiadi/MLOPs-Maturity/blob/main/examples/enterprise_team_report.md">Read the full report</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="white">
+  <div class="wrap">
+    <h2>Assess your team</h2>
+    <p class="sub">Answer in the terminal, or fill in a YAML file. To score against your own standards, copy the framework file, edit it, and pass it with <code>--framework</code>.</p>
+    <div class="grid g2">
+<pre><code>git clone https://github.com/mortezakiadi/MLOPs-Maturity.git
+cd MLOPs-Maturity
+pip install -e .
+
+mlops-maturity interactive   <span class="c"># answer in the terminal</span>
+
+<span class="c"># or fill in yes / partial / no / n/a</span>
+mlops-maturity questions &gt; answers.yaml
+mlops-maturity assess answers.yaml --format markdown --out report.md</code></pre>
+<pre><code>$ mlops-maturity assess examples/startup_team.yaml
+Example startup team: current phase Initial
+
+  Initial     ██████████ 100%
+  Repeatable  ████░░░░░░ 39%
+  Reliable    ░░░░░░░░░░ 0%
+  Scalable    ░░░░░░░░░░ 0%
+
+Next steps:
+  1. Do you use feature and develop branches, ...
+  2. Is ML data in S3 laid out in a standard way, ...
+  3. Are experimentation, development, tooling and
+     the data lake in separate AWS accounts?</code></pre>
+    </div>
+    <p style="color:var(--muted);margin-top:26px">Based on the AWS article <a href="https://aws.amazon.com/blogs/machine-learning/mlops-foundation-roadmap-for-enterprises-with-amazon-sagemaker/">MLOps foundation roadmap for enterprises with Amazon SageMaker</a>.</p>
+  </div>
+</section>
+<footer><div class="wrap"><span>MLOps Maturity</span><span><a href="https://github.com/mortezakiadi/MLOPs-Maturity">GitHub repository</a> · <a href="https://mortezakiadi.github.io/aboutme/">About me</a></span></div></footer>
+</body>
+</html>
